@@ -53,6 +53,14 @@
 <button style="background:#12343B;color:#fff;border:0;border-radius:24px;padding:13px 26px;font-weight:800">Explorer les rayons</button></div>
 <svg width="220" height="180" viewBox="0 0 220 180" aria-hidden="true" fill="none" stroke="#12343B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M40 80h120v60a20 20 0 0 1-20 20H60a20 20 0 0 1-20-20zM28 80h144M20 100h20M160 100h20M80 62h40M75 45q-12-14 0-28M105 45q-12-14 0-28M135 45q-12-14 0-28"/></svg>
 </section>
+<section style="background:#fff;border:3px solid #F2A93B;border-radius:14px;padding:28px">
+<h2 style="margin:0 0 6px">Ouverture bientôt : soyez prévenu</h2>
+<form id="ins" action="https://formspree.io/f/xrpkonnl" method="POST" style="display:flex;flex-wrap:wrap;gap:12px">
+<input type="email" name="email" required autocomplete="email" aria-label="Votre adresse e-mail" placeholder="Votre adresse e-mail" style="flex:1 1 220px;min-width:0;padding:12px;border:1px solid #9AB0AD;border-radius:10px">
+<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+<button type="submit" style="background:#12343B;color:#fff;border:0;border-radius:24px;padding:12px 24px;font-weight:800">Me prévenir</button>
+<label style="flex-basis:100%;font-size:13px"><input type="checkbox" name="accord" value="oui" required> J’accepte de recevoir un e-mail à propos de l’ouverture de Chouette Trouvaille. Mon adresse est transmise via Formspree et je peux demander sa suppression à tout moment en répondant à cet e-mail.</label>
+<p id="msg" role="status" style="flex-basis:100%;margin:0;font-weight:800"></p></form></section>
 <h2 style="margin:0;font-size:24px">Acheter par catégorie</h2>
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px">
 <a href="#" style="background:#fff;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px">
@@ -102,7 +110,7 @@ function show(t,p){document.getElementById('dt').textContent=t;document.getEleme
 function search(){const v=q.value.trim();v?show('Recherche : '+v,'Aucun article pour le moment. Les produits arrivent bientôt.'):q.focus()}
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}});
 document.addEventListener('click',e=>{
-const el=e.target.closest('a,button');if(!el||el.closest('dialog'))return;e.preventDefault();
+const el=e.target.closest('a,button');if(!el||el.closest('dialog, #ins'))return;e.preventDefault();
 const t=el.textContent.replace(/\s+/g,' ').trim();
 if(el.getAttribute('aria-label')==='Lancer la recherche')return search();
 if(t==='Retour en haut')return scrollTo({top:0,behavior:'smooth'});
@@ -112,6 +120,12 @@ if(t.startsWith('Panier'))return show('Votre panier','Votre panier est vide.');
 const b=el.querySelector('b');
 show(b?b.textContent:t,'Cette rubrique est en préparation. Revenez bientôt !');
 });
+</script>
+<script>
+const f=document.getElementById('ins'),m=document.getElementById('msg');
+f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;m.textContent='Envoi en cours…';
+try{const r=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}});if(!r.ok)throw 0;f.reset();m.textContent='Merci ! Vous serez prévenu à l’ouverture.'}
+catch(x){m.textContent='L’inscription n’a pas fonctionné. Réessayez dans un instant.'}b.disabled=false});
 </script>
 </body>
 </html>
